@@ -18,8 +18,7 @@ import csv
 import json
 import os
 
-def add_data():
-    datas = []
+def add_accounting_data():
     data = {}
     print("日期输入方式: 1.自动输入今天日期 2.手动输入")    # 日期输入
     date_choice = int(input("请输入你的选择: "))
@@ -32,7 +31,7 @@ def add_data():
     data['金额'] = float(input("请输入金额: "))     # 金额输入
     print(data)
 
-    print("消费类型: 1.收入  2.支出  3.转账  4.借贷")   # 收支输入
+    print("消费类型: 1.收入  2.支出")   # 收支输入
     consumption_choice = int(input("请输入你的选择: "))
     if consumption_choice == 1:  # 收入及相关项目
         data['消费类型'] = '收入'
@@ -41,8 +40,8 @@ def add_data():
         bigIncome_choice = int(input("请输入你的选择: "))
         if bigIncome_choice == 0:   # 主动收入
             data['消费项目'] = bigIncome[bigIncome_choice]
-            littleIncome = ['工资', '兼职', '副业', '年终奖', '分红']
-            print("收入小类: 0.工资 1.兼职 2.副业 3.年终奖 4.分红")
+            littleIncome = ['工资', '兼职', '副业', '年终奖', '分红', '转账', '套现']
+            print("收入小类: 0.工资 1.兼职 2.副业 3.年终奖 4.分红 5.转账 6.套现")
             littleIncome_choice = int(input("请输入你的选择: "))
             data['消费项目'] += '-' + littleIncome[littleIncome_choice]
             print(data)
@@ -161,8 +160,8 @@ def add_data():
             print(data)
         if bigExpense_choice == 9:   # 金融与债务
             data['消费项目'] = bigExpense[bigExpense_choice]
-            littleExpense = ['信用卡还款', '花呗/白条还款', '贷款利息', '手续费', '其他']
-            print("支出小类: 0.信用卡还款 1.花呗/白条还款 2.贷款利息 3.手续费 4.其他")
+            littleExpense = ['信用卡还款', '花呗/美团还款', '套现', '套现手续费', '转账', '其他']
+            print("支出小类: 0.信用卡还款 1.花呗/美团还款 2.套现 3.套现手续费 4.转账 5.其他")
             littleExpense_choice = int(input("请输入你的选择: "))
             data['消费项目'] += '-' + littleExpense[littleExpense_choice]
             print(data)
@@ -189,82 +188,251 @@ def add_data():
     account_system = ['现金账户', '金融账户', '负债账户']
     account_system_choice = int(input("请输入你的选择: "))
     if account_system_choice == 0:  # 现金账户
-        data['账户'] = account_system[account_system_choice]
-        print("账户类型: 0.钱包")
+        data['账户类型'] = account_system[account_system_choice]
+        print("账户名称: 0.钱包")
         account_type = ['钱包']
         account_type_choice = int(input("请输入你的选择: "))
-        data['账户'] += '-' + account_type[account_type_choice]
+        data['账户名称'] = account_type[account_type_choice]
     if account_system_choice == 1:  # 金融账户
-        data['账户'] = account_system[account_system_choice]
-        print("账户类型: 0.民生银行储蓄卡 1.招商银行储蓄卡 2.交通银行储蓄卡 3.微信钱包 4.支付宝")
+        data['账户类型'] = account_system[account_system_choice]
+        print("账户名称: 0.民生银行储蓄卡 1.招商银行储蓄卡 2.交通银行储蓄卡 3.微信钱包 4.支付宝")
         account_type = ['民生银行储蓄卡', '招商银行储蓄卡', '交通银行储蓄卡', '微信钱包', '支付宝']
         account_type_choice = int(input("请输入你的选择: "))
-        data['账户'] += '-' + account_type[account_type_choice]
+        data['账户名称'] = account_type[account_type_choice]
     if account_system_choice == 2:  # 负债账户
-        data['账户'] = account_system[account_system_choice]
-        print("账户类型: 0.招商银行信用卡 1.中信银行信用卡 2.平安银行信用卡 3.广发银行信用卡" \
+        data['账户类型'] = account_system[account_system_choice]
+        print("账户名称: 0.招商银行信用卡 1.中信银行信用卡 2.平安银行信用卡 3.广发银行信用卡" \
         "4.华夏银行信用卡 5.浙商银行信用卡 6.花呗 7.民生银行信用卡")
         account_type = ['招商银行信用卡', '中信银行信用卡', '平安银行信用卡','广发银行信用卡',
                         '华夏银行信用卡', '浙商银行信用卡', '花呗', '民生银行信用卡']
         account_type_choice = int(input("请输入你的选择: "))
-        data['账户'] += '-' + account_type[account_type_choice]
+        data['账户名称'] = account_type[account_type_choice]
+ 
+    update_account_amount_data(data)
+    accounting_data_save(data)
+    print(data)
 
+def delete_accounting_data():
+    rows = []
+    number = 1
+    with open("accounting-detail-datas.csv", "r", encoding="utf-8") as f: #显示数据列表
+        reader = csv.DictReader(f)
+        for row in reader:
+            print(row)
+    delete_accounting_data_number = input("请输入要删除数据的序号: ")
+    with open("accounting-detail-datas.csv", "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:  # 加回被删数据的金额回到原来的账户中
+            print(type(row["序号"]))
+            if row["序号"] == delete_accounting_data_number:
+                print("匹配成功!!!")
+                account_rows = []
+                with open("account-datas.csv", "r", encoding="utf-8") as f:
+                    account_reader = csv.DictReader(f)
+                    for account_row in account_reader:
+                        if account_row["账户名称"] == row["账户名称"]:
+                            print("成功匹配第一步")
+                            if account_row["账户类型"] == "负债账户":
+                                print("成功进入第二步")
+                                account_row["欠款"] = format((float(account_row['欠款']) \
+                                                        - float(row["金额"])), '.2f')
+                                account_row["可用额度"] = format((float(account_row["信用额度"])\
+                                                           - float(account_row["欠款"])), '.2f')
+                            else:
+                                print("成功进入第三步")
+                                account_row["余额"] = format((float(account_row["余额"])\
+                                                             + float(row["金额"])), '.2f')
+                        account_rows.append(account_row)
+                with open("account-datas.csv", "w", encoding="utf-8") as f:
+                    account_writer = csv.DictWriter(f, fieldnames=account_reader.fieldnames)
+                    account_writer.writeheader()
+                    account_writer.writerows(account_rows)
+                continue
+            rows.append(row)
+        for row in rows:
+            row["序号"] = number
+            number += 1
+    with open("accounting-detail-datas.csv", "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=reader.fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+
+def display_accounting_data():
+    date = input("请输入要显示数据的日期(2026-03-23): ")
+    with open("accounting-detail-datas.csv", "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        if not date:
+            for row in reader:
+                print(row)
+        else:
+            for row in reader:
+                if row["日期"] == date:
+                    print(row)
+
+def accounting_data_save(data):   # 保存记账数据函数
+    rows = []
+    datas = []
     datas.append(data)
-    save_data(datas)
-
-def save_data(datas):   # 保存记账数据
-    fieldnames = ['日期', '金额', '消费类型', '消费项目', '消费等级', '账户']
-    file_path = 'accounting-detail-data.csv'
+    fieldnames = ['序号', '日期', '金额', '消费类型',
+                '消费项目', '消费等级', '账户类型', '账户名称']
+    file_path = 'accounting-detail-datas.csv'
     file_exists = os.path.isfile(file_path) and os.path.getsize(file_path) > 0
-    with open("accounting-detail-data.csv", "a", newline='', encoding='utf-8') as f:
+    if file_exists:
+        with open("accounting-detail-datas.csv", "r", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                rows.append(row["序号"])
+            data["序号"] = int(rows[-1]) + 1
+    with open("accounting-detail-datas.csv", "a", newline='', encoding='utf-8') as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         if not file_exists:
             writer.writeheader()
+            data["序号"] = 1
         writer.writerows(datas)
 
-#   账户管理结构
-#   {"现金/金融账户": 余额, "负责账户": {'欠款':aa, '剩余额度':bb, '额度':cc}}
-def account_management(account):
-    print("账户管理功能列表:")
-    print("\t1.添加账户")
-    print("\t2.编辑账户")
-    print("\t3.删除账户")
-    print("\t4.显示账户")
-    account_choice = int(input("请输入你的选择: "))
-    if account_choice == 1:     # 添加账户
-        print("账户类型: 0.现金账户/金融账户 1.负债账户")
-        account_type_choice = int(input("请输入你的选择: "))
-        if account_type_choice == 0:
-            account_name = input("请输入账户名称: ")
-            account_balance = float(input("请输入账户余额: "))
-            account[account_name] = account_balance
-        if account_type_choice == 1:
-            credit_card_name = input("请输入账户名称: ")
-            credit_card_balance = float(input("请输入账户欠款: "))
-            credit_card_limit = float(input("请输入账户额度: "))
-            account[credit_card_name] = {
-                "欠款":credit_card_balance,
-                "可用额度":credit_card_limit - credit_card_balance,
-                "信用额度":credit_card_limit
-            }
-        account_json_str = json.dumps(account, ensure_ascii=False, indent=2)
-        with open("account-data.json", "a", encoding="utf-8") as f:
-            json.dump(account, f, ensure_ascii=False, indent=2)
+def update_account_amount_data(data):  # 更新账户金额数据函数
+    rows = []
+    if data["账户类型"] == "现金账户" or data["账户类型"] == "金融账户":
+        with open("account-datas.csv", "r", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                if row["账户名称"] == data["账户名称"]:
+                    row["余额"] = format((float(row["余额"]) - data["金额"]), '.2f')
+                rows.append(row)
+        with open("account-datas.csv", "w", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=reader.fieldnames)
+            writer.writeheader()
+            writer.writerows(rows)
+    if data["账户类型"] == "负债账户":
+        with open("account-datas.csv", "r", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                if row["账户名称"] == data["账户名称"]:
+                    row["可用额度"] = format((float(row["可用额度"]) - data["金额"]), '.2f') 
+                    row["欠款"] = format((float(row["信用额度"]) - float(row["可用额度"])), '.2f')
+                rows.append(row)
+        with open("account-datas.csv", "w", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=reader.fieldnames)
+            writer.writeheader()
+            writer.writerows(rows)
 
-    print(account)
+#   账户管理结构--字典列表  现金/金融/负债账户保存在CSV文件
+#   现金/金融/负债账户
+#   {"账户名称": "招商银行", "余额": aa, "欠款": aa, "可用额度":bb, "信用额度":cc}
+def add_account():   # 添加账户函数
+    account = {}
+    print("账户类型: 0.现金账户 1.金融账户 2.负债账户")
+    account_type = ['现金账户', '金融账户', '负债账户']
+    account_type_choice = int(input("请输入你的选择: "))
+    if account_type_choice == 0:
+        account_name = input("请输入账户名称: ")
+        account_balance = float(input("请输入账户余额: "))
+        account["账户名称"] = account_name
+        account["账户类型"] = account_type[account_type_choice]
+        account["余额"] = account_balance
+        account_save(account)
+    if account_type_choice == 1:
+        account_name = input("请输入账户名称: ")
+        account_balance = float(input("请输入账户余额: "))
+        account["账户名称"] = account_name
+        account["账户类型"] = account_type[account_type_choice]
+        account["余额"] = account_balance
+        account_save(account)
+    if account_type_choice == 2:
+        credit_card_name = input("请输入账户名称: ")
+        credit_card_balance = float(input("请输入账户欠款: "))
+        credit_card_limit = float(input("请输入账户额度: "))
+        account["账户名称"] = credit_card_name
+        account["账户类型"] = account_type[account_type_choice]
+        account["欠款"] = credit_card_balance
+        account["可用额度"] = format((credit_card_limit - credit_card_balance), '.2f')
+        account["信用额度"] = credit_card_limit
+        account_save(account)
+def edit_account():
+    rows = []
+    display_account()
+    edit_account_name = input("请输入要修改的账户名称")
+    with open("account-datas.csv", "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if row["账户名称"] == edit_account_name:
+                row["账户名称"] = input("请输入新的账户名称: ")
+                row["余额"] = input("请输入新的余额: ")
+                row["欠款"] = input("请输入新的欠款: ")
+                row["可用额度"] = input("请输入新的可用额度: ")
+                row["信用额度"] = input("请输入新的信用额度: ")
+                row["账户类型"] = input("请输入新的账户类型(现金账户/金融账户/负债账户): ")
+            rows.append(row)
+    with open("account-datas.csv", "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=reader.fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
 
-account = {}    # 存储账户信息
+def delete_account():
+    rows = []
+    display_account()
+    delete_account_name = input("请输入要删除的账户名称")
+    with open("account-datas.csv", "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if row["账户名称"] != delete_account_name:
+                rows.append(row)
+    with open("account-datas.csv", "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=reader.fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+
+def display_account():
+    with open("account-datas.csv", "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            print(row)
+
+def account_save(account):  # 保存现金/金融/负债账户数据到CSV 的功能函数
+    accounts = []
+    accounts.append(account)
+    fieldnames = ['账户名称', '余额', '欠款', '可用额度', '信用额度', '账户类型']
+    file_path = 'account-datas.csv'
+    file_exists = os.path.isfile(file_path) and os.path.getsize(file_path) > 0
+    with open("account-datas.csv", "a", newline='', encoding='utf-8') as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        if not file_exists:
+            writer.writeheader()
+        writer.writerows(accounts)
+
+
 while True:
     print("功能列表:")
-    print("\t1. 记账")
+    print("\t1. 记账管理")
     print("\t2. 账户管理")
     print("\t3. 退出")
     choice = int(input("请输入你的选择: "))
     if choice == 1:
-        add_data()
+        print("记账功能列表:")
+        print("\t1.记录数据")
+        print("\t2.删除数据")
+        print("\t3.显示数据")
+        accounting_data_choice = int(input("请输入你的选择: "))
+        if accounting_data_choice == 1:
+            add_accounting_data()
+        if accounting_data_choice == 2:
+            delete_accounting_data()
+        if accounting_data_choice == 3:
+            display_accounting_data()
     if choice == 2:
-        account_management(account)
+        print("账户管理功能列表:")
+        print("\t1.添加账户")
+        print("\t2.编辑账户")
+        print("\t3.删除账户")
+        print("\t4.显示账户")
+        account_choice = int(input("请输入你的选择: "))
+        if account_choice == 1:     # 添加账户
+            add_account()
+        if account_choice == 2:
+            edit_account()
+        if account_choice == 3:
+            delete_account()
+        if account_choice == 4:
+            display_account()
     if choice == 3:
         break
-
-print(account)
