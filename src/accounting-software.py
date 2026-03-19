@@ -62,9 +62,9 @@ def add_accounting_data():
     if consumption_choice == 2:  # 支出及相关项目
         data['消费类型'] = '支出'
         bigExpense = ['居住生活', '日常饮食', '穿衣打扮', '交通出行', '学习提升',
-                      '子女教育', '医疗健康', '休闲娱乐', '人情社交', '金融与债务', '其他支出']
+                      '子女教育', '医疗健康', '休闲娱乐', '人情社交', '金融与债务', '老婆支出', '其他支出']
         print("支出大类: 0.居住生活 1.日常饮食 2.穿衣打扮 3.交通出行 4.学习提升 5.子女教育 " \
-        "6.医疗健康 7.休闲娱乐 8.人情社交 9.金融与债务 10.其他支出")
+        "6.医疗健康 7.休闲娱乐 8.人情社交 9.金融与债务 10.老婆支出 11.其他支出")
         bigExpense_choice = int(input("请输入你的选择: "))
         if bigExpense_choice == 0:   # 居住生活
             data['消费项目'] = bigExpense[bigExpense_choice]
@@ -99,9 +99,9 @@ def add_accounting_data():
         if bigExpense_choice == 3:   # 交通出行
             data['消费项目'] = bigExpense[bigExpense_choice]
             littleExpense = ['公共交通', '打车/网约车', '燃油费', '停车费', '过路费', 
-                             '车辆保养和维修', '保险/税费', '共享单车', '其他']
+                             '车辆保养和维修', '保险/税费', '电动自行车充电费', '共享单车', '其他']
             print("支出小类: 0.公共交通 1.打车/网约车 2.燃油费 3.停车费 4.过路费 5.车辆保养和维修 " \
-            "6.保险/税费 7.共享单车 8.其他")
+            "6.保险/税费 7.电动自行车充电费 8.共享单车 9.其他")
             littleExpense_choice = int(input("请输入你的选择: "))
             data['消费项目'] += '-' + littleExpense[littleExpense_choice]
             print(data)
@@ -120,8 +120,8 @@ def add_accounting_data():
             print(data)
         if bigExpense_choice == 5:   # 子女教育
             data['消费项目'] = bigExpense[bigExpense_choice]
-            littleExpense = ['学费/保育费', '兴趣班/补习班', '玩具/绘本', '母婴用品', '其他']
-            print("支出小类: 0.学费/保育费 1.兴趣班/补习班 2.玩具/绘本 3.母婴用品 4.其他")
+            littleExpense = ['学费/保育费', '学习资料/用品', '兴趣班/补习班', '玩具/绘本', '母婴用品', '其他']
+            print("支出小类: 0.学费/保育费 1.学习资料/用品 2.兴趣班/补习班 3.玩具/绘本 4.母婴用品 5.其他")
             littleExpense_choice = int(input("请输入你的选择: "))
             data['消费项目'] += '-' + littleExpense[littleExpense_choice]
             print(data)
@@ -130,8 +130,8 @@ def add_accounting_data():
             print(data)
         if bigExpense_choice == 6:   # 医疗健康
             data['消费项目'] = bigExpense[bigExpense_choice]
-            littleExpense = ['门诊/医疗', '体检', '保险', '锻炼健身', '其他']
-            print("支出小类: 0.门诊/医疗 1.体检 2.保险 3.锻炼健身 4.其他")
+            littleExpense = ['门诊/医疗', '保健品', '体检', '保险', '锻炼健身', '其他']
+            print("支出小类: 0.门诊/医疗 1.保健品 2.体检 3.保险 4.锻炼健身 5.其他")
             littleExpense_choice = int(input("请输入你的选择: "))
             data['消费项目'] += '-' + littleExpense[littleExpense_choice]
             print(data)
@@ -160,15 +160,25 @@ def add_accounting_data():
             print(data)
         if bigExpense_choice == 9:   # 金融与债务
             data['消费项目'] = bigExpense[bigExpense_choice]
-            littleExpense = ['信用卡还款', '花呗/美团还款', '套现', '套现手续费', '转账', '其他']
-            print("支出小类: 0.信用卡还款 1.花呗/美团还款 2.套现 3.套现手续费 4.转账 5.其他")
+            littleExpense = ['信用卡还款', '花呗/美团还款', '套现', '套现手续费', '转账', '分期账单', '其他']
+            print("支出小类: 0.信用卡还款 1.花呗/美团还款 2.套现 3.套现手续费 4.转账 5.分期账单 6.其他")
             littleExpense_choice = int(input("请输入你的选择: "))
             data['消费项目'] += '-' + littleExpense[littleExpense_choice]
             print(data)
             note_input = input("请输入备注: ")
             data['消费项目'] += '-' + note_input
             print(data)
-        if bigExpense_choice == 10:   # 其他支出
+        if bigExpense_choice == 10:   # 老婆支出
+            data['消费项目'] = bigExpense[bigExpense_choice]
+            littleExpense = ['老婆可支配支出', '老婆工作支出']
+            print("支出小类: 0.老婆可支配支出 1.老婆工作支出")
+            littleExpense_choice = int(input("请输入你的选择: "))
+            data['消费项目'] += '-' + littleExpense[littleExpense_choice]
+            print(data)
+            note_input = input("请输入备注: ")
+            data['消费项目'] += '-' + note_input
+            print(data)
+        if bigExpense_choice == 11:   # 其他支出
             data['消费项目'] = bigExpense[bigExpense_choice]
             littleExpense = ['杂项']
             print("支出小类: 0.杂项")
@@ -179,8 +189,8 @@ def add_accounting_data():
             data['消费项目'] += '-' + note_input
             print(data)
 
-    print("支出等级: 0.固定消费 1.生活必要 2.品质与娱乐 3.意外支出 4.无")   # 消费等级
-    expense_level = ['固定消费', '生活必要', '品质与娱乐', '意外支出', '无']
+    print("支出等级: 0.固定消费 1.生活必要 2.品质与娱乐 3.意外支出 4.老婆自由支出 5.无")   # 消费等级
+    expense_level = ['固定消费', '生活必要', '品质与娱乐', '意外支出', '老婆自由支出', '无']
     expense_level_choice = int(input("请输入你的选择: "))
     data['消费等级'] = expense_level[expense_level_choice]
 
@@ -202,11 +212,16 @@ def add_accounting_data():
     if account_system_choice == 2:  # 负债账户
         data['账户类型'] = account_system[account_system_choice]
         print("账户名称: 0.招商银行信用卡 1.中信银行信用卡 2.平安银行信用卡 3.广发银行信用卡" \
-        "4.华夏银行信用卡 5.浙商银行信用卡 6.花呗 7.民生银行信用卡")
+        " 4.华夏银行信用卡 5.浙商银行信用卡 6.花呗 7.民生银行信用卡")
         account_type = ['招商银行信用卡', '中信银行信用卡', '平安银行信用卡','广发银行信用卡',
                         '华夏银行信用卡', '浙商银行信用卡', '花呗', '民生银行信用卡']
         account_type_choice = int(input("请输入你的选择: "))
         data['账户名称'] = account_type[account_type_choice]
+    print(data)
+    print("数据是否正确: ")
+    confirm = input("请输入你的选择(y 或 n): ")
+    if confirm == 'n':
+        return
  
     update_account_amount_data(data)
     accounting_data_save(data)
@@ -223,25 +238,30 @@ def delete_accounting_data():
     with open("accounting-detail-datas.csv", "r", encoding="utf-8") as f:
         reader = csv.DictReader(f)
         for row in reader:  # 加回被删数据的金额回到原来的账户中
-            print(type(row["序号"]))
             if row["序号"] == delete_accounting_data_number:
-                print("匹配成功!!!")
                 account_rows = []
                 with open("account-datas.csv", "r", encoding="utf-8") as f:
                     account_reader = csv.DictReader(f)
                     for account_row in account_reader:
                         if account_row["账户名称"] == row["账户名称"]:
-                            print("成功匹配第一步")
-                            if account_row["账户类型"] == "负债账户":
-                                print("成功进入第二步")
-                                account_row["欠款"] = format((float(account_row['欠款']) \
-                                                        - float(row["金额"])), '.2f')
+                            if account_row["账户类型"] == "负债账户" and row["消费类型"] == "支出":
+                                account_row["欠款"] = format((float(account_row['欠款'])\
+                                                             + float(row["金额"])), '.2f')
                                 account_row["可用额度"] = format((float(account_row["信用额度"])\
-                                                           - float(account_row["欠款"])), '.2f')
-                            else:
-                                print("成功进入第三步")
+                                                               + float(account_row["欠款"])), '.2f')
+                            if account_row["账户类型"] == "负债账户" and row["消费类型"] == "收入":
+                                account_row["欠款"] = format((float(account_row['欠款'])\
+                                                             - float(row["金额"])), '.2f')
+                                account_row["可用额度"] = format((float(account_row["信用额度"])\
+                                                               + float(account_row["欠款"])), '.2f')
+                            if (account_row["账户类型"] == "现金账户" or account_row["账户类型"] == "金融账户") \
+                                and row["消费类型"] == "支出":
                                 account_row["余额"] = format((float(account_row["余额"])\
                                                              + float(row["金额"])), '.2f')
+                            if (account_row["账户类型"] == "现金账户" or account_row["账户类型"] == "金融账户") \
+                                and row["消费类型"] == "收入":
+                                account_row["余额"] = format((float(account_row["余额"])\
+                                                             - float(row["金额"])), '.2f')
                         account_rows.append(account_row)
                 with open("account-datas.csv", "w", encoding="utf-8") as f:
                     account_writer = csv.DictWriter(f, fieldnames=account_reader.fieldnames)
@@ -293,24 +313,41 @@ def accounting_data_save(data):   # 保存记账数据函数
 def update_account_amount_data(data):  # 更新账户金额数据函数
     rows = []
     if data["账户类型"] == "现金账户" or data["账户类型"] == "金融账户":
-        with open("account-datas.csv", "r", encoding="utf-8") as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                if row["账户名称"] == data["账户名称"]:
-                    row["余额"] = format((float(row["余额"]) - data["金额"]), '.2f')
-                rows.append(row)
+        if data["消费类型"]  == "支出":
+            with open("account-datas.csv", "r", encoding="utf-8") as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    if row["账户名称"] == data["账户名称"]:
+                        row["余额"] = format((float(row["余额"]) - data["金额"]), '.2f')
+                    rows.append(row)
+        if data["消费类型"]  == "收入":
+            with open("account-datas.csv", "r", encoding="utf-8") as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    if row["账户名称"] == data["账户名称"]:
+                        row["余额"] = format((float(row["余额"]) + data["金额"]), '.2f')
+                    rows.append(row)
         with open("account-datas.csv", "w", encoding="utf-8", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=reader.fieldnames)
             writer.writeheader()
             writer.writerows(rows)
     if data["账户类型"] == "负债账户":
-        with open("account-datas.csv", "r", encoding="utf-8") as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                if row["账户名称"] == data["账户名称"]:
-                    row["可用额度"] = format((float(row["可用额度"]) - data["金额"]), '.2f') 
-                    row["欠款"] = format((float(row["信用额度"]) - float(row["可用额度"])), '.2f')
-                rows.append(row)
+        if data["消费类型"] == "支出":
+            with open("account-datas.csv", "r", encoding="utf-8") as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    if row["账户名称"] == data["账户名称"]:
+                        row["可用额度"] = format((float(row["可用额度"]) - data["金额"]), '.2f') 
+                        row["欠款"] = format((float(row["可用额度"]) - float(row["信用额度"])), '.2f')
+                    rows.append(row)
+        if data["消费类型"] == "收入":
+            with open("account-datas.csv", "r", encoding="utf-8") as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    if row["账户名称"] == data["账户名称"]:
+                        row["可用额度"] = format((float(row["可用额度"]) + data["金额"]), '.2f') 
+                        row["欠款"] = format((float(row["可用额度"]) - float(row["信用额度"])), '.2f')
+                    rows.append(row)
         with open("account-datas.csv", "w", encoding="utf-8", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=reader.fieldnames)
             writer.writeheader()
