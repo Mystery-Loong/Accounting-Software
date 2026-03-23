@@ -13,6 +13,7 @@
 
 
 from datetime import datetime
+from decimal import Decimal, getcontext, ROUND_HALF_UP
 
 import csv
 import json
@@ -28,7 +29,7 @@ def add_accounting_data():
         data['日期'] = input("请输入日期(如:2020-04-28)")
     print(data)
 
-    data['金额'] = float(input("请输入金额: "))     # 金额输入
+    data['金额'] = Decimal(input("请输入金额: "))     # 金额输入
     print(data)
 
     print("消费类型: 1.收入  2.支出")   # 收支输入
@@ -40,8 +41,9 @@ def add_accounting_data():
         bigIncome_choice = int(input("请输入你的选择: "))
         if bigIncome_choice == 0:   # 主动收入
             data['消费项目'] = bigIncome[bigIncome_choice]
-            littleIncome = ['工资', '兼职', '副业', '年终奖', '分红', '转账', '套现']
-            print("收入小类: 0.工资 1.兼职 2.副业 3.年终奖 4.分红 5.转账 6.套现")
+            littleIncome = ['工资', '兼职', '副业', '年终奖', '分红', '转账', \
+                            '套现', '信用卡还款', '花呗还款']
+            print("收入小类: 0.工资 1.兼职 2.副业 3.年终奖 4.分红 5.转账 6.套现 7.信用卡还款 8.花呗还款")
             littleIncome_choice = int(input("请输入你的选择: "))
             data['消费项目'] += '-' + littleIncome[littleIncome_choice]
             print(data)
@@ -223,7 +225,8 @@ def add_accounting_data():
     if confirm == 'n':
         return
  
-    update_account_amount_data(data)
+    money = update_account_amount_data(data)
+    data["账户余额/欠款"] = money
     accounting_data_save(data)
     print(data)
 
@@ -245,23 +248,23 @@ def delete_accounting_data():
                     for account_row in account_reader:
                         if account_row["账户名称"] == row["账户名称"]:
                             if account_row["账户类型"] == "负债账户" and row["消费类型"] == "支出":
-                                account_row["欠款"] = format((float(account_row['欠款'])\
-                                                             + float(row["金额"])), '.2f')
-                                account_row["可用额度"] = format((float(account_row["信用额度"])\
-                                                               + float(account_row["欠款"])), '.2f')
+                                account_row["欠款"] = format((Decimal(account_row['欠款'])\
+                                                             + Decimal(row["金额"])), '.2f')
+                                account_row["可用额度"] = format((Decimal(account_row["信用额度"])\
+                                                               + Decimal(account_row["欠款"])), '.2f')
                             if account_row["账户类型"] == "负债账户" and row["消费类型"] == "收入":
-                                account_row["欠款"] = format((float(account_row['欠款'])\
-                                                             - float(row["金额"])), '.2f')
-                                account_row["可用额度"] = format((float(account_row["信用额度"])\
-                                                               + float(account_row["欠款"])), '.2f')
+                                account_row["欠款"] = format((Decimal(account_row['欠款'])\
+                                                             - Decimal(row["金额"])), '.2f')
+                                account_row["可用额度"] = format((Decimal(account_row["信用额度"])\
+                                                               + Decimal(account_row["欠款"])), '.2f')
                             if (account_row["账户类型"] == "现金账户" or account_row["账户类型"] == "金融账户") \
                                 and row["消费类型"] == "支出":
-                                account_row["余额"] = format((float(account_row["余额"])\
-                                                             + float(row["金额"])), '.2f')
+                                account_row["余额"] = format((Decimal(account_row["余额"])\
+                                                             + Decimal(row["金额"])), '.2f')
                             if (account_row["账户类型"] == "现金账户" or account_row["账户类型"] == "金融账户") \
                                 and row["消费类型"] == "收入":
-                                account_row["余额"] = format((float(account_row["余额"])\
-                                                             - float(row["金额"])), '.2f')
+                                account_row["余额"] = format((Decimal(account_row["余额"])\
+                                                             - Decimal(row["金额"])), '.2f')
                         account_rows.append(account_row)
                 with open("account-datas.csv", "w", encoding="utf-8") as f:
                     account_writer = csv.DictWriter(f, fieldnames=account_reader.fieldnames)
@@ -294,7 +297,7 @@ def accounting_data_save(data):   # 保存记账数据函数
     datas = []
     datas.append(data)
     fieldnames = ['序号', '日期', '金额', '消费类型',
-                '消费项目', '消费等级', '账户类型', '账户名称']
+                '消费项目', '消费等级', '账户类型', '账户名称', '账户余额/欠款']
     file_path = 'accounting-detail-datas.csv'
     file_exists = os.path.isfile(file_path) and os.path.getsize(file_path) > 0
     if file_exists:
@@ -318,14 +321,16 @@ def update_account_amount_data(data):  # 更新账户金额数据函数
                 reader = csv.DictReader(f)
                 for row in reader:
                     if row["账户名称"] == data["账户名称"]:
-                        row["余额"] = format((float(row["余额"]) - data["金额"]), '.2f')
+                        row["余额"] = format((Decimal(row["余额"]) - Decimal(data["金额"])), '.2f')
+                        money = row["余额"]
                     rows.append(row)
         if data["消费类型"]  == "收入":
             with open("account-datas.csv", "r", encoding="utf-8") as f:
                 reader = csv.DictReader(f)
                 for row in reader:
                     if row["账户名称"] == data["账户名称"]:
-                        row["余额"] = format((float(row["余额"]) + data["金额"]), '.2f')
+                        row["余额"] = format((Decimal(row["余额"]) + Decimal(data["金额"])), '.2f')
+                        money = row["余额"]
                     rows.append(row)
         with open("account-datas.csv", "w", encoding="utf-8", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=reader.fieldnames)
@@ -337,21 +342,24 @@ def update_account_amount_data(data):  # 更新账户金额数据函数
                 reader = csv.DictReader(f)
                 for row in reader:
                     if row["账户名称"] == data["账户名称"]:
-                        row["可用额度"] = format((float(row["可用额度"]) - data["金额"]), '.2f') 
-                        row["欠款"] = format((float(row["可用额度"]) - float(row["信用额度"])), '.2f')
+                        row["可用额度"] = format((Decimal(row["可用额度"]) - Decimal(data["金额"])), '.2f') 
+                        row["欠款"] = format((Decimal(row["可用额度"]) - Decimal(row["信用额度"])), '.2f')
+                        money = row["欠款"]
                     rows.append(row)
         if data["消费类型"] == "收入":
             with open("account-datas.csv", "r", encoding="utf-8") as f:
                 reader = csv.DictReader(f)
                 for row in reader:
                     if row["账户名称"] == data["账户名称"]:
-                        row["可用额度"] = format((float(row["可用额度"]) + data["金额"]), '.2f') 
-                        row["欠款"] = format((float(row["可用额度"]) - float(row["信用额度"])), '.2f')
+                        row["可用额度"] = format((Decimal(row["可用额度"]) + Decimal(data["金额"])), '.2f') 
+                        row["欠款"] = format((Decimal(row["可用额度"]) - Decimal(row["信用额度"])), '.2f')
+                        money = row["欠款"]
                     rows.append(row)
         with open("account-datas.csv", "w", encoding="utf-8", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=reader.fieldnames)
             writer.writeheader()
             writer.writerows(rows)
+    return money
 
 #   账户管理结构--字典列表  现金/金融/负债账户保存在CSV文件
 #   现金/金融/负债账户
@@ -363,22 +371,22 @@ def add_account():   # 添加账户函数
     account_type_choice = int(input("请输入你的选择: "))
     if account_type_choice == 0:
         account_name = input("请输入账户名称: ")
-        account_balance = float(input("请输入账户余额: "))
+        account_balance = Decimal(input("请输入账户余额: "))
         account["账户名称"] = account_name
         account["账户类型"] = account_type[account_type_choice]
         account["余额"] = account_balance
         account_save(account)
     if account_type_choice == 1:
         account_name = input("请输入账户名称: ")
-        account_balance = float(input("请输入账户余额: "))
+        account_balance = Decimal(input("请输入账户余额: "))
         account["账户名称"] = account_name
         account["账户类型"] = account_type[account_type_choice]
         account["余额"] = account_balance
         account_save(account)
     if account_type_choice == 2:
         credit_card_name = input("请输入账户名称: ")
-        credit_card_balance = float(input("请输入账户欠款: "))
-        credit_card_limit = float(input("请输入账户额度: "))
+        credit_card_balance = Decimal(input("请输入账户欠款: "))
+        credit_card_limit = Decimal(input("请输入账户额度: "))
         account["账户名称"] = credit_card_name
         account["账户类型"] = account_type[account_type_choice]
         account["欠款"] = credit_card_balance
