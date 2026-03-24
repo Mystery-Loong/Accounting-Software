@@ -6,7 +6,9 @@
 #     消费类型:_
 #     消费项目:
 #     消费等级:
-#     账户:
+#     账户类型:
+#     账户名称:
+#     账户余额/欠款
 # }
 # 二. save data in CSV
 # 三. display data detail
@@ -19,6 +21,16 @@ import csv
 import json
 import os
 
+
+def integrate_consumption_projects(big, little, note):
+    return big + '-' + little + '-' + note
+
+def write_data_to_file(file, rows, fieldnames):
+    with open(file, "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+
 def add_accounting_data():
     data = {}
     print("日期输入方式: 1.自动输入今天日期 2.手动输入")    # 日期输入
@@ -29,166 +41,138 @@ def add_accounting_data():
         data['日期'] = input("请输入日期(如:2020-04-28)")
     print(data)
 
-    data['金额'] = Decimal(input("请输入金额: "))     # 金额输入
+    data['金额'] = input("请输入金额: ")    # 金额输入
     print(data)
 
-    print("消费类型: 1.收入  2.支出")   # 收支输入
+    print("消费类型: 1.收入  2.支出")   # 收支类型输入
     consumption_choice = int(input("请输入你的选择: "))
     if consumption_choice == 1:  # 收入及相关项目
         data['消费类型'] = '收入'
-        bigIncome = ['主动收入', '偶然收入']
+        big = ['主动收入', '偶然收入']
         print("收入大类: 0.主动收入 1.偶然收入")
-        bigIncome_choice = int(input("请输入你的选择: "))
-        if bigIncome_choice == 0:   # 主动收入
-            data['消费项目'] = bigIncome[bigIncome_choice]
-            littleIncome = ['工资', '兼职', '副业', '年终奖', '分红', '转账', \
+        big_choice = int(input("请输入你的选择: "))
+        if big_choice == 0:   # 主动收入
+            little = ['工资', '兼职', '副业', '年终奖', '分红', '转账', \
                             '套现', '信用卡还款', '花呗还款']
             print("收入小类: 0.工资 1.兼职 2.副业 3.年终奖 4.分红 5.转账 6.套现 7.信用卡还款 8.花呗还款")
-            littleIncome_choice = int(input("请输入你的选择: "))
-            data['消费项目'] += '-' + littleIncome[littleIncome_choice]
+            little_choice = int(input("请输入你的选择: "))
+            note = input("请输入备注: ")
+            data['消费项目'] = integrate_consumption_projects(big[big_choice], 
+                                           little[little_choice], note)
             print(data)
-            note_input = input("请输入备注: ")
-            data['消费项目'] += '-' + note_input
-            print(data)
-        if bigIncome_choice == 1:   # 偶然收入
-            data['消费项目'] = bigIncome[bigIncome_choice]
-            littleIncome = ['红包', '二手闲置', '礼金', '老婆周转回款', '网购退款', '其他']
+        if big_choice == 1:   # 偶然收入
+            little = ['红包', '二手闲置', '礼金', '老婆周转回款', '网购退款', '其他']
             print("收入小类: 0.红包 1.二手闲置 2.礼金 3.老婆周转回款 4.网购退款 5.其他")
-            littleIncome_choice = int(input("请输入你的选择: "))
-            data['消费项目'] += '-' + littleIncome[littleIncome_choice]
-            print(data)
-            note_input = input("请输入备注: ")
-            data['消费项目'] += '-' + note_input
+            little_choice = int(input("请输入你的选择: "))
+            note = input("请输入备注: ")
+            data['消费项目'] = integrate_consumption_projects(big[big_choice], 
+                                           little[little_choice], note)
             print(data)
 
     if consumption_choice == 2:  # 支出及相关项目
         data['消费类型'] = '支出'
-        bigExpense = ['居住生活', '日常饮食', '穿衣打扮', '交通出行', '学习提升',
+        big = ['居住生活', '日常饮食', '穿衣打扮', '交通出行', '学习提升',
                       '子女教育', '医疗健康', '休闲娱乐', '人情社交', '金融与债务', '老婆支出', '其他支出']
         print("支出大类: 0.居住生活 1.日常饮食 2.穿衣打扮 3.交通出行 4.学习提升 5.子女教育 " \
         "6.医疗健康 7.休闲娱乐 8.人情社交 9.金融与债务 10.老婆支出 11.其他支出")
-        bigExpense_choice = int(input("请输入你的选择: "))
-        if bigExpense_choice == 0:   # 居住生活
-            data['消费项目'] = bigExpense[bigExpense_choice]
-            littleExpense = ['房租', '物业费', '水电燃气', '网络通讯', '家电家具', '其他']
+        big_choice = int(input("请输入你的选择: "))
+        if big_choice == 0:   # 居住生活
+            little = ['房租', '物业费', '水电燃气', '网络通讯', '家电家具', '其他']
             print("支出小类: 0.房租 1.物业费 2.水电燃气 3.网络通讯 4.家电家具 5.其他")
-            littleExpense_choice = int(input("请输入你的选择: "))
-            data['消费项目'] += '-' + littleExpense[littleExpense_choice]
+            little_choice = int(input("请输入你的选择: "))
+            note = input("请输入备注: ")
+            data['消费项目'] = integrate_consumption_projects(big[big_choice], 
+                                           little[little_choice], note)
             print(data)
-            note_input = input("请输入备注: ")
-            data['消费项目'] += '-' + note_input
-            print(data)
-        if bigExpense_choice == 1:   # 日常饮食
-            data['消费项目'] = bigExpense[bigExpense_choice]
-            littleExpense = ['买菜/食材', '日常用品', '在外餐饮', '零食水果', '其他']
+        if big_choice == 1:   # 日常饮食
+            little = ['买菜/食材', '日常用品', '在外餐饮', '零食水果', '其他']
             print("支出小类: 0.买菜/食材 1.日常用品 2.在外餐饮 3.零食水果 4.其他")
-            littleExpense_choice = int(input("请输入你的选择: "))
-            data['消费项目'] += '-' + littleExpense[littleExpense_choice]
+            little_choice = int(input("请输入你的选择: "))
+            note = input("请输入备注: ")
+            data['消费项目'] = integrate_consumption_projects(big[big_choice], 
+                                           little[little_choice], note)
             print(data)
-            note_input = input("请输入备注: ")
-            data['消费项目'] += '-' + note_input
-            print(data)
-        if bigExpense_choice == 2:   # 穿衣打扮
-            data['消费项目'] = bigExpense[bigExpense_choice]
-            littleExpense = ['服装', '鞋包', '美容护肤', '理发造型', '其他']
+        if big_choice == 2:   # 穿衣打扮
+            little = ['服装', '鞋包', '美容护肤', '理发造型', '其他']
             print("支出小类: 0.服装 1.鞋包 2.美容护肤 3.理发造型 4.其他")
-            littleExpense_choice = int(input("请输入你的选择: "))
-            data['消费项目'] += '-' + littleExpense[littleExpense_choice]
+            little_choice = int(input("请输入你的选择: "))
+            note = input("请输入备注: ")
+            data['消费项目'] = integrate_consumption_projects(big[big_choice], 
+                                           little[little_choice], note)
             print(data)
-            note_input = input("请输入备注: ")
-            data['消费项目'] += '-' + note_input
-            print(data)
-        if bigExpense_choice == 3:   # 交通出行
-            data['消费项目'] = bigExpense[bigExpense_choice]
-            littleExpense = ['公共交通', '打车/网约车', '燃油费', '停车费', '过路费', 
+        if big_choice == 3:   # 交通出行
+            little = ['公共交通', '打车/网约车', '燃油费', '停车费', '过路费', 
                              '车辆保养和维修', '保险/税费', '电动自行车充电费', '共享单车', '其他']
             print("支出小类: 0.公共交通 1.打车/网约车 2.燃油费 3.停车费 4.过路费 5.车辆保养和维修 " \
             "6.保险/税费 7.电动自行车充电费 8.共享单车 9.其他")
-            littleExpense_choice = int(input("请输入你的选择: "))
-            data['消费项目'] += '-' + littleExpense[littleExpense_choice]
+            little_choice = int(input("请输入你的选择: "))
+            note = input("请输入备注: ")
+            data['消费项目'] = integrate_consumption_projects(big[big_choice], 
+                                           little[little_choice], note)
             print(data)
-            note_input = input("请输入备注: ")
-            data['消费项目'] += '-' + note_input
-            print(data)
-        if bigExpense_choice == 4:   # 学习提升
-            data['消费项目'] = bigExpense[bigExpense_choice]
-            littleExpense = ['购书/资料', '知识付费', '考证/培训', '兴趣培养', '其他']
+        if big_choice == 4:   # 学习提升
+            little = ['购书/资料', '知识付费', '考证/培训', '兴趣培养', '其他']
             print("支出小类: 0.购书/资料 1.知识付费 2.考证/培训 3.兴趣培养 4.其他")
-            littleExpense_choice = int(input("请输入你的选择: "))
-            data['消费项目'] += '-' + littleExpense[littleExpense_choice]
+            little_choice = int(input("请输入你的选择: "))
+            note = input("请输入备注: ")
+            data['消费项目'] = integrate_consumption_projects(big[big_choice], 
+                                           little[little_choice], note)
             print(data)
-            note_input = input("请输入备注: ")
-            data['消费项目'] += '-' + note_input
-            print(data)
-        if bigExpense_choice == 5:   # 子女教育
-            data['消费项目'] = bigExpense[bigExpense_choice]
-            littleExpense = ['学费/保育费', '学习资料/用品', '兴趣班/补习班', '玩具/绘本', '母婴用品', '其他']
+        if big_choice == 5:   # 子女教育
+            little = ['学费/保育费', '学习资料/用品', '兴趣班/补习班', '玩具/绘本', '母婴用品', '其他']
             print("支出小类: 0.学费/保育费 1.学习资料/用品 2.兴趣班/补习班 3.玩具/绘本 4.母婴用品 5.其他")
-            littleExpense_choice = int(input("请输入你的选择: "))
-            data['消费项目'] += '-' + littleExpense[littleExpense_choice]
+            little_choice = int(input("请输入你的选择: "))
+            note = input("请输入备注: ")
+            data['消费项目'] = integrate_consumption_projects(big[big_choice], 
+                                           little[little_choice], note)
             print(data)
-            note_input = input("请输入备注: ")
-            data['消费项目'] += '-' + note_input
-            print(data)
-        if bigExpense_choice == 6:   # 医疗健康
-            data['消费项目'] = bigExpense[bigExpense_choice]
-            littleExpense = ['门诊/医疗', '保健品', '体检', '保险', '锻炼健身', '其他']
+        if big_choice == 6:   # 医疗健康
+            little = ['门诊/医疗', '保健品', '体检', '保险', '锻炼健身', '其他']
             print("支出小类: 0.门诊/医疗 1.保健品 2.体检 3.保险 4.锻炼健身 5.其他")
-            littleExpense_choice = int(input("请输入你的选择: "))
-            data['消费项目'] += '-' + littleExpense[littleExpense_choice]
+            little_choice = int(input("请输入你的选择: "))
+            note = input("请输入备注: ")
+            data['消费项目'] = integrate_consumption_projects(big[big_choice], 
+                                           little[little_choice], note)
             print(data)
-            note_input = input("请输入备注: ")
-            data['消费项目'] += '-' + note_input
-            print(data)
-        if bigExpense_choice == 7:   # 休闲娱乐
-            data['消费项目'] = bigExpense[bigExpense_choice]
-            littleExpense = ['电影/演出', '旅行度假', '游戏/充值', '宠物', '其他']
+        if big_choice == 7:   # 休闲娱乐
+            little = ['电影/演出', '旅行度假', '游戏/充值', '宠物', '其他']
             print("支出小类: 0.电影/演出 1.旅行度假 2.游戏/充值 3.宠物 4.其他")
-            littleExpense_choice = int(input("请输入你的选择: "))
-            data['消费项目'] += '-' + littleExpense[littleExpense_choice]
+            little_choice = int(input("请输入你的选择: "))
+            note = input("请输入备注: ")
+            data['消费项目'] = integrate_consumption_projects(big[big_choice], 
+                                           little[little_choice], note)
             print(data)
-            note_input = input("请输入备注: ")
-            data['消费项目'] += '-' + note_input
-            print(data)
-        if bigExpense_choice == 8:   # 人情社交
-            data['消费项目'] = bigExpense[bigExpense_choice]
-            littleExpense = ['赡养父母', '红包礼金', '礼品鲜花', '请客聚餐', '其他']
+        if big_choice == 8:   # 人情社交
+            little = ['赡养父母', '红包礼金', '礼品鲜花', '请客聚餐', '其他']
             print("支出小类: 0.赡养父母 1.红包礼金 2.礼品鲜花 3.请客聚餐 4.其他")
-            littleExpense_choice = int(input("请输入你的选择: "))
-            data['消费项目'] += '-' + littleExpense[littleExpense_choice]
+            little_choice = int(input("请输入你的选择: "))
+            note = input("请输入备注: ")
+            data['消费项目'] = integrate_consumption_projects(big[big_choice], 
+                                           little[little_choice], note)
             print(data)
-            note_input = input("请输入备注: ")
-            data['消费项目'] += '-' + note_input
-            print(data)
-        if bigExpense_choice == 9:   # 金融与债务
-            data['消费项目'] = bigExpense[bigExpense_choice]
-            littleExpense = ['信用卡还款', '花呗/美团还款', '套现', '套现手续费', '转账', '分期账单', '其他']
+        if big_choice == 9:   # 金融与债务
+            little = ['信用卡还款', '花呗/美团还款', '套现', '套现手续费', '转账', '分期账单', '其他']
             print("支出小类: 0.信用卡还款 1.花呗/美团还款 2.套现 3.套现手续费 4.转账 5.分期账单 6.其他")
-            littleExpense_choice = int(input("请输入你的选择: "))
-            data['消费项目'] += '-' + littleExpense[littleExpense_choice]
+            little_choice = int(input("请输入你的选择: "))
+            note = input("请输入备注: ")
+            data['消费项目'] = integrate_consumption_projects(big[big_choice], 
+                                           little[little_choice], note)
             print(data)
-            note_input = input("请输入备注: ")
-            data['消费项目'] += '-' + note_input
-            print(data)
-        if bigExpense_choice == 10:   # 老婆支出
-            data['消费项目'] = bigExpense[bigExpense_choice]
-            littleExpense = ['老婆可支配支出', '老婆工作支出']
+        if big_choice == 10:   # 老婆支出
+            little = ['老婆可支配支出', '老婆工作支出']
             print("支出小类: 0.老婆可支配支出 1.老婆工作支出")
-            littleExpense_choice = int(input("请输入你的选择: "))
-            data['消费项目'] += '-' + littleExpense[littleExpense_choice]
+            little_choice = int(input("请输入你的选择: "))
+            note = input("请输入备注: ")
+            data['消费项目'] = integrate_consumption_projects(big[big_choice], 
+                                           little[little_choice], note)
             print(data)
-            note_input = input("请输入备注: ")
-            data['消费项目'] += '-' + note_input
-            print(data)
-        if bigExpense_choice == 11:   # 其他支出
-            data['消费项目'] = bigExpense[bigExpense_choice]
-            littleExpense = ['杂项']
+        if big_choice == 11:   # 其他支出
+            little = ['杂项']
             print("支出小类: 0.杂项")
-            littleExpense_choice = int(input("请输入你的选择: "))
-            data['消费项目'] += '-' + littleExpense[littleExpense_choice]
-            print(data)
-            note_input = input("请输入备注: ")
-            data['消费项目'] += '-' + note_input
+            little_choice = int(input("请输入你的选择: "))
+            note = input("请输入备注: ")
+            data['消费项目'] = integrate_consumption_projects(big[big_choice], 
+                                           little[little_choice], note)
             print(data)
 
     print("支出等级: 0.固定消费 1.生活必要 2.品质与娱乐 3.意外支出 4.老婆自由支出 5.无")   # 消费等级
@@ -266,19 +250,13 @@ def delete_accounting_data():
                                 account_row["余额"] = format((Decimal(account_row["余额"])\
                                                              - Decimal(row["金额"])), '.2f')
                         account_rows.append(account_row)
-                with open("account-datas.csv", "w", encoding="utf-8") as f:
-                    account_writer = csv.DictWriter(f, fieldnames=account_reader.fieldnames)
-                    account_writer.writeheader()
-                    account_writer.writerows(account_rows)
+                write_data_to_file("account-datas.csv", account_rows, account_reader.fieldnames)
                 continue
             rows.append(row)
         for row in rows:
             row["序号"] = number
             number += 1
-    with open("accounting-detail-datas.csv", "w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=reader.fieldnames)
-        writer.writeheader()
-        writer.writerows(rows)
+    write_data_to_file("accounting-detail-datas.csv", rows, reader.fieldnames)
 
 def display_accounting_data():
     date = input("请输入要显示数据的日期(2026-03-23): ")
@@ -332,10 +310,7 @@ def update_account_amount_data(data):  # 更新账户金额数据函数
                         row["余额"] = format((Decimal(row["余额"]) + Decimal(data["金额"])), '.2f')
                         money = row["余额"]
                     rows.append(row)
-        with open("account-datas.csv", "w", encoding="utf-8", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=reader.fieldnames)
-            writer.writeheader()
-            writer.writerows(rows)
+        write_data_to_file("account-datas.csv", rows, reader.fieldnames)
     if data["账户类型"] == "负债账户":
         if data["消费类型"] == "支出":
             with open("account-datas.csv", "r", encoding="utf-8") as f:
@@ -355,10 +330,7 @@ def update_account_amount_data(data):  # 更新账户金额数据函数
                         row["欠款"] = format((Decimal(row["可用额度"]) - Decimal(row["信用额度"])), '.2f')
                         money = row["欠款"]
                     rows.append(row)
-        with open("account-datas.csv", "w", encoding="utf-8", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=reader.fieldnames)
-            writer.writeheader()
-            writer.writerows(rows)
+        write_data_to_file("account-datas.csv", rows, reader.fieldnames)
     return money
 
 #   账户管理结构--字典列表  现金/金融/负债账户保存在CSV文件
@@ -408,10 +380,7 @@ def edit_account():
                 row["信用额度"] = input("请输入新的信用额度: ")
                 row["账户类型"] = input("请输入新的账户类型(现金账户/金融账户/负债账户): ")
             rows.append(row)
-    with open("account-datas.csv", "w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=reader.fieldnames)
-        writer.writeheader()
-        writer.writerows(rows)
+    write_data_to_file("account-datas.csv", rows, reader.fieldnames)
 
 def delete_account():
     rows = []
@@ -422,10 +391,7 @@ def delete_account():
         for row in reader:
             if row["账户名称"] != delete_account_name:
                 rows.append(row)
-    with open("account-datas.csv", "w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=reader.fieldnames)
-        writer.writeheader()
-        writer.writerows(rows)
+    write_data_to_file("account-datas.csv", rows, reader.fieldnames)
 
 def display_account():
     with open("account-datas.csv", "r", encoding="utf-8") as f:
